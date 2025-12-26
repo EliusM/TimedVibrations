@@ -1,0 +1,64 @@
+package eu.num.gen.timedvibrations.receiver
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import android.widget.Toast
+import eu.num.gen.timedvibrations.service.VibrationService
+import eu.num.gen.timedvibrations.util.AlarmScheduler
+import java.util.Calendar
+
+class AlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent?) {
+        val prefs = context.getSharedPreferences("vibe_prefs", Context.MODE_PRIVATE)
+
+        // quick debug notification to confirm the receiver fired
+        Handler(Looper.getMainLooper()).post {
+            Toast.makeText(context, "Alarm received", Toast.LENGTH_SHORT).show()
+        }
+        Log.i("AlarmReceiver", "Alarm received at ${Calendar.getInstance().time}")
+
+        if (intent?.getBooleanExtra("test_now", false) == true) {
+            context.startService(Intent(context, VibrationService::class.java))
+            return
+        }
+
+        if (!prefs.getBoolean("enabled", false)) return
+
+        val startH = prefs.getInt("sleep_start_hour", -1)
+        if (startH >= 0) {
+            val now = Calendar.getInstance()
+            val start = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, prefs.getInt("sleep_start_hour", 0))
+                set(Calendar.MINUTE, prefs.getInt("sleep_start_min", 0))
+                set(Calendar.SECOND, 0)
+            }
+            val end = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, prefs.getInt("sleep_end_hour", 0))
+                set(Calendar.MINUTE, prefs.getInt("sleep_end_min", 0))
+                set(Calendar.SECOND, 0)
+            }
+            val inSleep = if (start.timeInMillis <= end.timeInMillis) {
+                now.timeInMillis in start.timeInMillis..end.timeInMillis
+            } else {
+                now.timeInMillis >= start.timeInMillis || now.timeInMillis <= end.timeInMillis
+            }
+            if (inSleep) {
+                // reschedule and exit
+                val interval = prefs.getInt("interval", 60)
+                AlarmScheduler.startWithInterval(context, interval)
+                return
+            }
+        }
+
+        // normal: start vibration
+        context.startService(Intent(context, VibrationService::class.java))
+
+        // schedule next
+        val interval = prefs.getInt("interval", 60)
+        AlarmScheduler.startWithInterval(context, interval)
+    }
+}

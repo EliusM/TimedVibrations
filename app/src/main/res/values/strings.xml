@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Timed Vibrations</string>
+    <string name="start_alarms">Start Alarms</string>
+    <string name="stop_alarms">Stop Alarms</string>
+    <string name="test_now">TEST: Vibrate Now</string>
+    <string name="interval_label">Interval (minutes)</string>
+    <string name="sleep_window_label">Sleep window (do not vibrate)</string>
+    <string name="start">Start</string>
+    <string name="end">End</string>
+    <string name="vibration_controls_label">Vibration controls</string>
+    <string name="long_vibe_label">Long vibration (ms)</string>
+    <string name="short_vibe_label">Short vibration (ms)</string>
+    <string name="status_stopped">Status: Stopped</string>
+    <string name="status_running">Status: Running</string>
+    <string name="request_exact_alarm">Please allow Exact Alarms for full accuracy in system settings.</string>
+</resources>
